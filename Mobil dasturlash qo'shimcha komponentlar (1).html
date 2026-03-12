@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Native · Rasmlar, tugmalar, animatsiya, modal, picker</title>
+  <!-- Bootstrap 5 + Font Awesome 6 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #f4f7fb;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+    .carousel, .carousel-inner, .carousel-item {
+      height: 100vh;
+    }
+    .slide-content {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      background: linear-gradient(145deg, #ffffff 0%, #f5f9ff 100%);
+      overflow-y: auto;
+    }
+    .container-custom {
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .topic-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 2.8rem;
+      border: 1px solid rgba(13, 110, 253, 0.15);
+      box-shadow: 0 30px 50px -20px rgba(0, 60, 120, 0.25);
+      padding: 2.2rem 2rem;
+      transition: 0.2s;
+    }
+    .icon-xl {
+      font-size: 3.4rem;
+      color: #0d6efd;
+      margin-bottom: 1rem;
+    }
+    .badge-subtle {
+      background: #e9ecf3;
+      color: #1e2b4f;
+      border-radius: 40px;
+      padding: 0.3rem 1.2rem;
+      font-weight: 600;
+    }
+    .note-bubble {
+      background: #e2eafc;
+      border-radius: 1.8rem;
+      padding: 0.9rem 1.5rem;
+      margin: 1.5rem 0 0.2rem;
+      border-left: 6px solid #0d6efd;
+      font-size: 1.2rem;
+    }
+    .real-example {
+      background: #fef7e9;
+      border-radius: 1.5rem;
+      padding: 0.7rem 1.2rem;
+      border: 1px dashed #fd7e14;
+      margin: 0.8rem 0;
+      font-size: 1.2rem;
+    }
+    .progress-badge {
+      background: rgba(13, 110, 253, 0.12);
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-weight: 700;
+      color: #0b5ed7;
+      font-size: 1rem;
+      border: 1px solid #0d6efd40;
+    }
+    .code-wrap {
+      position: relative;
+      background: #0b1a2f;
+      border-radius: 1.8rem;
+      padding: 1rem 1rem 0.8rem 1rem;
+      margin-top: 1.2rem;
+      box-shadow: 0 16px 30px rgba(11, 26, 47, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .code-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;       /* kod uzun bo'lsa satr o'tish */
+      overflow-x: auto;
+      padding: 1rem;
+      border-radius: 1.2rem;
+      background: #0b1a2f;
+      color: #e3ecf9;
+      font-size: 1rem;
+      line-height: 1.45;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    code {
+      color: inherit;
+    }
+    .btn-copy {
+      position: absolute;
+      top: 0.8rem;
+      right: 0.9rem;
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-weight: 700;
+      background: rgba(13, 110, 253, 0.95);
+      color: white;
+      box-shadow: 0 8px 18px #0d6efd70;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .btn-copy:hover {
+      transform: translateY(-2px);
+      background: #0b5ed7;
+    }
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+      background-color: #0d6efd;
+      border-radius: 50%;
+      padding: 1.3rem;
+      background-size: 60%;
+      box-shadow: 0 6px 16px #0d6efd;
+    }
+    .carousel-indicators [data-bs-target] {
+      background-color: #0d6efd;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin: 0 6px;
+    }
+    .slide-number {
+      position: absolute;
+      bottom: 1rem;
+      right: 1.5rem;
+      font-weight: 800;
+      background: #ffffffc0;
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      box-shadow: 0 4px 12px #00000010;
+      z-index: 10;
+    }
+    @media (max-width: 768px) {
+      .topic-card { padding: 1.5rem; }
+      .icon-xl { font-size: 2.5rem; }
+      .display-5 { font-size: 2.2rem; }
+      .lead { font-size: 1.2rem; }
+    }
+    .toast-mini {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #13294b;
+      color: white;
+      padding: 0.7rem 1.4rem;
+      border-radius: 60px;
+      font-weight: 700;
+      display: none;
+      z-index: 9999;
+      box-shadow: 0 12px 24px #00000040;
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-mini" id="toastMini"><i class="fa-regular fa-circle-check me-2"></i>Kod nusxalandi!</div>
+
+<div id="reactNativeCarousel" class="carousel slide" data-bs-ride="false" data-bs-interval="false">
+  <div class="carousel-indicators">
+    <!-- 16 ta indicator -->
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="0" class="active"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="1"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="2"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="3"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="4"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="5"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="6"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="7"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="8"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="9"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="10"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="11"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="12"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="13"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="14"></button>
+    <button type="button" data-bs-target="#reactNativeCarousel" data-bs-slide-to="15"></button>
+  </div>
+
+  <div class="carousel-inner">
+    <!-- 1 – Sarlavha -->
+    <div class="carousel-item active">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-solid fa-mobile-screen icon-xl"></i>
+              <span class="progress-badge"><i class="fa-regular fa-sliders me-2"></i>1/16</span>
+            </div>
+            <h1 class="display-4 fw-bold mb-3">React Native da qoʻshimcha komponentlar</h1>
+            <p class="lead fs-3">Rasmlar, tugmalar, animatsiya, modal va tanlash maydoni</p>
+            <div class="real-example mt-4"><i class="fa-regular fa-thumbs-up me-2"></i><b>Maqsad:</b> Bitta kichik loyiha ichida barcha komponentlarni ishlatish</div>
+            <ul class="fs-4 mt-3">
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Image – rasmlar (lokal va tarmoq)</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>TouchableOpacity / Button</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Animated – oddiy animatsiyalar</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Modal – qalqib chiquvchi oyna</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Picker – tanlash maydoni (dropdown)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 – Image komponenti asoslari -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-image icon-xl"></i>
+              <span class="progress-badge">2/16</span>
+            </div>
+            <h2 class="fw-bold">🖼️ Image – asosiy tushuncha</h2>
+            <p><code>Image</code> – React Native’da rasmlarni ko‘rsatish uchun ishlatiladi. <br>Manba (<code>source</code>) ikki xil bo‘ladi:</p>
+            <ul>
+              <li><b>Lokal rasm</b> – <code>require('./assets/photo.png')</code></li>
+              <li><b>Tarmoq rasmi</b> – <code>{ uri: 'https://...' }</code></li>
+            </ul>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code2')"><i class="fa-regular fa-copy me-2"></i>Copy</button>
+              <div class="code-title"><i class="fa-brands fa-react"></i> Image misoli</div>
+              <pre><code id="code2">import { Image } from 'react-native';
+
+// Lokal rasm (papkada mavjud bo‘lishi kerak)
+&lt;Image source={require('./assets/icon.png')} style={{width: 100, height: 100}} /&gt;
+
+// Internetdagi rasm
+&lt;Image source={{ uri: 'https://reactnative.dev/img/tiny_logo.png' }} 
+       style={{width: 200, height: 200}} /&gt;</code></pre>
+            </div>
+            <div class="note-bubble">🎯 <code>resizeMode</code> – rasmni sig‘dirish usuli: <code>cover, contain, stretch, center</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 – Image misollar va resizeMode -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-object-group icon-xl"></i>
+              <span class="progress-badge">3/16</span>
+            </div>
+            <h2 class="fw-bold">📐 Image – resizeMode amalda</h2>
+            <p><code>resizeMode</code> rasmning o‘lchamini qanday moslashini belgilaydi.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code3')">Copy</button>
+              <div class="code-title">resizeMode misollari</div>
+              <pre><code id="code3">&lt;Image source={{ uri: '...' }} 
+       style={{width: 200, height: 100}} 
+       resizeMode="cover" /&gt;  {/* kesib to‘ldiradi */}
+&lt;Image source={{ uri: '...' }} 
+       style={{width: 200, height: 100}} 
+       resizeMode="contain" /&gt; {/* butun rasm sig‘adi */}</code></pre>
+            </div>
+            <div class="real-example">📌 <b>Real misol:</b> Avatar rasmlar uchun <code>cover</code> ishlatiladi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 – Tugmalar: TouchableOpacity va Button -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-hand-pointer icon-xl"></i>
+              <span class="progress-badge">4/16</span>
+            </div>
+            <h2 class="fw-bold">🖱️ Tugmalar – Button va TouchableOpacity</h2>
+            <p><b>Button</b> – oddiy standart tugma, ozgina moslash imkoniyati.<br>
+            <b>TouchableOpacity</b> – bosganda opacity pasayadigan, to‘liq moslashtirish mumkin.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code4')">Copy</button>
+              <div class="code-title">Tugma turlari</div>
+              <pre><code id="code4">import { Button, TouchableOpacity, Text } from 'react-native';
+
+&lt;Button title="Bosish" onPress={() => alert('Salom')} /&gt;
+
+&lt;TouchableOpacity onPress={() => console.log('boshildi')} 
+                  style={{backgroundColor: 'blue', padding: 10, borderRadius: 8}}&gt;
+  &lt;Text style={{color: 'white'}}&gt;Maxsus tugma&lt;/Text&gt;
+&lt;/TouchableOpacity&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 – Pressable (zamonaviy yondashuv) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-rectangle-ad icon-xl"></i>
+              <span class="progress-badge">5/16</span>
+            </div>
+            <h2 class="fw-bold">🔘 Pressable – universal tugma</h2>
+            <p><code>Pressable</code> – bosilish holatlarini (pressed) aniqlash imkonini beradi.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code5')">Copy</button>
+              <div class="code-title">Pressable misoli</div>
+              <pre><code id="code5">&lt;Pressable onPress={handlePress}
+           style={({pressed}) => [ { backgroundColor: pressed ? 'lightgray' : 'white' }, styles.button ]}&gt;
+  &lt;Text&gt;Men bosilaman&lt;/Text&gt;
+&lt;/Pressable&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 – Animatsiya (Animated) asoslari -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-solid fa-film icon-xl"></i>
+              <span class="progress-badge">6/16</span>
+            </div>
+            <h2 class="fw-bold">🎬 Animated – kirish</h2>
+            <p><code>Animated</code> – React Native’ning o‘zida animatsiya yaratish kutubxonasi. Asosiy tushunchalar:</p>
+            <ul>
+              <li><code>Animated.Value</code> – 0 dan 1 gacha o‘zgaruvchi qiymat</li>
+              <li><code>Animated.timing</code> – vaqt bo‘yicha o‘zgartirish</li>
+              <li><code>Animated.View</code> – animatsiya qilinadigan komponent</li>
+            </ul>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code6')">Copy</button>
+              <div class="code-title">Oddiy opacity animatsiyasi</div>
+              <pre><code id="code6">const fadeAnim = new Animated.Value(0);
+
+Animated.timing(fadeAnim, {
+  toValue: 1,
+  duration: 1000,
+  useNativeDriver: true
+}).start();
+
+&lt;Animated.View style={{opacity: fadeAnim}}&gt;
+  &lt;Text&gt;Ko‘rinib qoldim&lt;/Text&gt;
+&lt;/Animated.View&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 – Animatsiya misoli (bosganda kattalashish) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-solid fa-arrow-pointer icon-xl"></i>
+              <span class="progress-badge">7/16</span>
+            </div>
+            <h2 class="fw-bold">🔍 Tugma bosganda kattalashish</h2>
+            <p>TouchableOpacity o‘rniga Animated bilan o‘zimiz yasaymiz.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code7')">Copy</button>
+              <div class="code-title">scale animatsiyasi</div>
+              <pre><code id="code7">const scaleValue = new Animated.Value(1);
+
+const animateIn = () => {
+  Animated.spring(scaleValue, { toValue: 1.2, useNativeDriver: true }).start();
+};
+const animateOut = () => {
+  Animated.spring(scaleValue, { toValue: 1, useNativeDriver: true }).start();
+};
+
+&lt;Animated.View style={{transform: [{scale: scaleValue}]}}&gt;
+  &lt;TouchableOpacity onPressIn={animateIn} onPressOut={animateOut}&gt;
+    &lt;Text&gt;Meni bos&lt;/Text&gt;
+  &lt;/TouchableOpacity&gt;
+&lt;/Animated.View&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 – Modal haqida -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-window-restore icon-xl"></i>
+              <span class="progress-badge">8/16</span>
+            </div>
+            <h2 class="fw-bold">📦 Modal – qalqib chiquvchi oyna</h2>
+            <p><code>Modal</code> – ekran ustida qatlam bo‘lib ochiladigan kontent.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code8')">Copy</button>
+              <div class="code-title">Modal ishlatish</div>
+              <pre><code id="code8">import { Modal, View, Text, Button } from 'react-native';
+const [modalVisible, setModalVisible] = useState(false);
+
+&lt;Modal visible={modalVisible} animationType="slide"&gt;
+  &lt;View style={{flex:1, justifyContent:'center', alignItems:'center'}}&gt;
+    &lt;Text&gt;Bu modal oyna&lt;/Text&gt;
+    &lt;Button title="Yopish" onPress={() => setModalVisible(false)} /&gt;
+  &lt;/View&gt;
+&lt;/Modal&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 – Modal misol (tanlov oynasi) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-rectangle-list icon-xl"></i>
+              <span class="progress-badge">9/16</span>
+            </div>
+            <h2 class="fw-bold">🪟 Modal ichida tanlov</h2>
+            <p>Modal orqali rasm manbasini tanlash (kamera/galereya) simulyatsiyasi.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code9')">Copy</button>
+              <div class="code-title">Modal va tugmalar</div>
+              <pre><code id="code9">&lt;Modal visible={modalVisible} transparent&gt;
+  &lt;View style={{flex:1, backgroundColor:'#00000080', justifyContent:'center'}}&gt;
+    &lt;View style={{backgroundColor:'white', margin:20, borderRadius:16, padding:20}}&gt;
+      &lt;Text&gt;Rasm manbasini tanlang&lt;/Text&gt;
+      &lt;Button title="Galereya" onPress={() => {}} /&gt;
+      &lt;Button title="Kamera" onPress={() => {}} /&gt;
+      &lt;Button title="Bekor" onPress={() => setModalVisible(false)} /&gt;
+    &lt;/View&gt;
+  &lt;/View&gt;
+&lt;/Modal&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 – Picker (tanlash maydoni) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-square-caret-down icon-xl"></i>
+              <span class="progress-badge">10/16</span>
+            </div>
+            <h2 class="fw-bold">⬇️ Picker (Select dropdown)</h2>
+            <p>React Native’da o‘rnatilgan <code>Picker</code> yo‘q, <code>@react-native-picker/picker</code> kutubxonasi ishlatiladi.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code10')">Copy</button>
+              <div class="code-title">Picker o‘rnatish va ishlatish</div>
+              <pre><code id="code10">// Terminal: expo install @react-native-picker/picker
+import { Picker } from '@react-native-picker/picker';
+
+const [selectedLang, setSelectedLang] = useState('uz');
+
+&lt;Picker selectedValue={selectedLang} onValueChange={setSelectedLang}&gt;
+  &lt;Picker.Item label="O‘zbek" value="uz" /&gt;
+  &lt;Picker.Item label="Русский" value="ru" /&gt;
+  &lt;Picker.Item label="English" value="en" /&gt;
+&lt;/Picker&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11 – Picker misol (til tanlash) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-language icon-xl"></i>
+              <span class="progress-badge">11/16</span>
+            </div>
+            <h2 class="fw-bold">🌐 Picker – til tanlash misoli</h2>
+            <p>Tanlangan til ekranda ko‘rinadi.</p>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code11')">Copy</button>
+              <div class="code-title">Til sozlamasi</div>
+              <pre><code id="code11">&lt;Picker selectedValue={lang} onValueChange={setLang}&gt;
+  &lt;Picker.Item label="O‘zbek" value="uz" /&gt;
+  &lt;Picker.Item label="English" value="en" /&gt;
+&lt;/Picker&gt;
+&lt;Text&gt;Siz tanladi: {lang}&lt;/Text&gt;</code></pre>
+            </div>
+            <div class="note-bubble">💡 Picker iOS va Android’da turlicha ko‘rinadi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12 – Kichik loyiha: Profile Settings (tushuncha) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-file-code icon-xl"></i>
+              <span class="progress-badge">12/16</span>
+            </div>
+            <h2 class="fw-bold">📁 Kichik loyiha – "Profile Settings"</h2>
+            <p>Bitta ekranda barcha komponentlar ishlaydi:</p>
+            <ul class="fs-4">
+              <li>Rasm (avatar) – <code>Image</code></li>
+              <li>Tugma – “Rasmni o‘zgartirish” (<code>TouchableOpacity</code>)</li>
+              <li>Animatsiya – tugma bosilganda avatar kattalashadi</li>
+              <li>Modal – rasm manbasi tanlash oynasi</li>
+              <li>Picker – tilni tanlash (UZ, RU, EN)</li>
+            </ul>
+            <div class="real-example">⚙️ Loyiha kodi keyingi slaydlarda bo‘laklarga bo‘lib beriladi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13 – Loyiha kodi (import va state) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-code icon-xl"></i>
+              <span class="progress-badge">13/16</span>
+            </div>
+            <h2 class="fw-bold">📄 Loyiha – 1-qism: import va state</h2>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code13')">Copy</button>
+              <div class="code-title">App.js (boshlanishi)</div>
+              <pre><code id="code13">import React, { useState, useRef } from 'react';
+import { View, Text, Image, TouchableOpacity, Modal, StyleSheet, Animated } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
+
+export default function App() {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [language, setLanguage] = useState('uz');
+  const [avatarSource, setAvatarSource] = useState('https://reactnative.dev/img/tiny_logo.png');
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  // animatsiya funksiyalari
+  const animateIn = () => {
+    Animated.spring(scaleAnim, { toValue: 1.2, useNativeDriver: true }).start();
+  };
+  const animateOut = () => {
+    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
+  };
+  // ... davomi keyingi slaydda
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14 – Loyiha kodi (modal va picker) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-keyboard icon-xl"></i>
+              <span class="progress-badge">14/16</span>
+            </div>
+            <h2 class="fw-bold">📄 Loyiha – 2-qism: Modal va Picker</h2>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code14')">Copy</button>
+              <div class="code-title">App.js (modal va picker)</div>
+              <pre><code id="code14">  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Animated.View style={{transform: [{scale: scaleAnim}]}}&gt;
+        &lt;Image source={{ uri: avatarSource }} style={styles.avatar} /&gt;
+      &lt;/Animated.View&gt;
+
+      &lt;TouchableOpacity style={styles.button} 
+                        onPressIn={animateIn} 
+                        onPressOut={animateOut}
+                        onPress={() => setModalVisible(true)}&gt;
+        &lt;Text style={styles.buttonText}&gt;Rasmni o‘zgartirish&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+
+      &lt;Text style={styles.label}&gt;Tilni tanlang:&lt;/Text&gt;
+      &lt;Picker selectedValue={language} onValueChange={setLanguage} style={styles.picker}&gt;
+        &lt;Picker.Item label="O‘zbek" value="uz" /&gt;
+        &lt;Picker.Item label="Русский" value="ru" /&gt;
+        &lt;Picker.Item label="English" value="en" /&gt;
+      &lt;/Picker&gt;
+      &lt;Text&gt;Tanlangan til: {language}&lt;/Text&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15 – Loyiha kodi (modal tarkibi va stil) -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-pen-to-square icon-xl"></i>
+              <span class="progress-badge">15/16</span>
+            </div>
+            <h2 class="fw-bold">📄 Loyiha – 3-qism: Modal va StyleSheet</h2>
+            <div class="code-wrap">
+              <button class="btn-copy" onclick="copyCode('code15')">Copy</button>
+              <div class="code-title">App.js (modal va stillar)</div>
+              <pre><code id="code15">      {/* Modal */}
+      &lt;Modal visible={modalVisible} transparent animationType="slide"&gt;
+        &lt;View style={styles.modalOverlay}&gt;
+          &lt;View style={styles.modalContent}&gt;
+            &lt;Text style={styles.modalTitle}&gt;Rasm manbasini tanlang&lt;/Text&gt;
+            &lt;TouchableOpacity style={styles.modalButton} 
+                onPress={() => { setAvatarSource('https://reactnative.dev/img/tiny_logo.png'); setModalVisible(false); }}&gt;
+              &lt;Text&gt;Standart logo&lt;/Text&gt;
+            &lt;/TouchableOpacity&gt;
+            &lt;TouchableOpacity style={styles.modalButton} 
+                onPress={() => { setAvatarSource('https://randomuser.me/api/portraits/men/1.jpg'); setModalVisible(false); }}&gt;
+              &lt;Text&gt;Random avatar&lt;/Text&gt;
+            &lt;/TouchableOpacity&gt;
+            &lt;Button title="Bekor qilish" onPress={() => setModalVisible(false)} /&gt;
+          &lt;/View&gt;
+        &lt;/View&gt;
+      &lt;/Modal&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  avatar: { width: 150, height: 150, borderRadius: 75, marginBottom: 20 },
+  button: { backgroundColor: '#0d6efd', padding: 12, borderRadius: 10, marginBottom: 20 },
+  buttonText: { color: 'white', fontSize: 16 },
+  picker: { width: 200, height: 50, marginBottom: 20 },
+  label: { fontSize: 16, fontWeight: 'bold', marginBottom: 5 },
+  modalOverlay: { flex: 1, backgroundColor: '#00000080', justifyContent: 'center' },
+  modalContent: { backgroundColor: 'white', margin: 20, borderRadius: 16, padding: 20 },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
+  modalButton: { padding: 12, backgroundColor: '#e0e0e0', borderRadius: 8, marginBottom: 10, alignItems: 'center' }
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16 – Xulosa va uyga vazifa -->
+    <div class="carousel-item">
+      <div class="slide-content">
+        <div class="container-custom">
+          <div class="topic-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <i class="fa-regular fa-star icon-xl"></i>
+              <span class="progress-badge">16/16</span>
+            </div>
+            <h2 class="fw-bold">✅ Xulosa va uyga vazifa</h2>
+            <p class="fs-4">Bugun biz quyidagilarni o‘rgandik:</p>
+            <ul class="fs-4">
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Rasmlar – Image (lokal, tarmoq)</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Tugmalar – TouchableOpacity, Pressable</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Animatsiya – Animated (scale, opacity)</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Modal – qalqib chiquvchi oyna</li>
+              <li><i class="fa-regular fa-circle-check text-primary me-2"></i>Picker – tanlash maydoni</li>
+            </ul>
+            <div class="real-example fw-bold">🏠 Uyga vazifa:</div>
+            <ol class="fs-4">
+              <li>Profile Settings loyihasini Expo Snack da ishga tushiring.</li>
+              <li>Pickerga yana bir qator qo‘shing (masalan, “Mavzu” – yorug‘ / qorong‘i).</li>
+              <li>Animatsiyani modal ochilganda ham qo‘shib ko‘ring.</li>
+            </ol>
+            <div class="note-bubble">📚 Keyingi dars: Expo uskunalari – Kamera, Geolokatsiya</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- .carousel-inner -->
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#reactNativeCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Oldingi</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#reactNativeCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Keyingi</span>
+  </button>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // copy funksiyasi
+  async function copyCode(codeId) {
+    const el = document.getElementById(codeId);
+    if (!el) return;
+    const text = el.innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast();
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    }
+  }
+
+  function showToast() {
+    const toast = document.getElementById('toastMini');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 1300);
+  }
+
+  // klaviatura chap/o‘q
+  document.addEventListener('keydown', (e) => {
+    const carouselEl = document.getElementById('reactNativeCarousel');
+    const carousel = bootstrap.Carousel.getInstance(carouselEl);
+    if (e.key === 'ArrowLeft') carousel.prev();
+    else if (e.key === 'ArrowRight') carousel.next();
+  });
+
+  // Swipe (mobil)
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    const carousel = bootstrap.Carousel.getInstance(document.getElementById('reactNativeCarousel'));
+    if (Math.abs(diff) < 50) return;
+    if (diff > 0) carousel.prev(); else carousel.next();
+  });
+</script>
+</body>
+</html>
